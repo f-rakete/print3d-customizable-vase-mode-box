@@ -1,4 +1,5 @@
 {
+    "fileFormatVersion": "1",
     "parameterSets": {
         "Vasco-digipass": {
             "cylinder_segments": "64",
@@ -6,8 +7,6 @@
             "height": "75",
             "lid": "20",
             "render": "both",
-            "ridge_a": "30",
-            "ridge_h": "0.8",
             "shape": "rectangle",
             "tolerance": "0.1",
             "wall": "0.6",
@@ -19,8 +18,6 @@
             "height": "99.4",
             "lid": "26.4",
             "render": "both",
-            "ridge_a": "30",
-            "ridge_h": "0.8",
             "shape": "rectangle",
             "tolerance": "0.1",
             "wall": "0.6",
@@ -32,8 +29,6 @@
             "height": "135.4",
             "lid": "13",
             "render": "both",
-            "ridge_a": "30",
-            "ridge_h": "0.8",
             "shape": "rectangle",
             "tolerance": "0.1",
             "wall": "0.6",
@@ -45,8 +40,6 @@
             "height": "60",
             "lid": "12",
             "render": "lid",
-            "ridge_a": "30",
-            "ridge_h": "0.8",
             "shape": "cylinder",
             "tolerance": "0.1",
             "wall": "0.6",
@@ -58,8 +51,6 @@
             "height": "50",
             "lid": "10",
             "render": "both",
-            "ridge_a": "30",
-            "ridge_h": "0.8",
             "shape": "cylinder",
             "tolerance": "0.1",
             "wall": "0.6",
@@ -71,8 +62,6 @@
             "height": "127",
             "lid": "14",
             "render": "both",
-            "ridge_a": "30",
-            "ridge_h": "0.8",
             "shape": "rectangle",
             "tolerance": "0.1",
             "wall": "0.6",
@@ -84,27 +73,36 @@
             "height": "102",
             "lid": "20",
             "render": "both",
-            "ridge_a": "30",
-            "ridge_h": "0.8",
             "shape": "rectangle",
             "tolerance": "0.1",
             "wall": "0.6",
             "width": "55"
         },
         "NeoCube storage": {
-            "corner": "2.3",
             "cylinder_segments": "32",
             "depth": "28.4",
             "height": "28",
             "lid": "7",
             "render": "both",
-            "ridge_a": "30",
-            "ridge_h": "0.8",
             "shape": "rectangle",
             "tolerance": "0.1",
             "wall": "0.6",
             "width": "28.4"
+        },
+        "Neue Parameter Liste1": {
+            "corner_back_left": "5",
+            "corner_back_right": "5",
+            "corner_front_left": "50",
+            "corner_front_right": "50",
+            "cylinder_segments": "64",
+            "depth": "188",
+            "height": "60",
+            "lid": "25",
+            "render": "box",
+            "shape": "rectangle",
+            "tolerance": "0.10000000000000001",
+            "wall": "0.59999999999999998",
+            "width": "235"
         }
-    },
-    "fileFormatVersion": "1"
+    }
 }

@@ -29,8 +29,11 @@ wall = 0.60; //[0.2:0.01:2]
 // Box shape
 shape = "rectangle"; //[rectangle, cylinder]
 
-// Rounded corner radius for rectangle shape
-corner = 0; //[0:0.1:125]
+// Rounded corner radius per corner for rectangle shape (front = -Y side). 0 = sharp corner.
+corner_front_left = 0; //[0:0.1:125]
+corner_front_right = 0; //[0:0.1:125]
+corner_back_right = 0; //[0:0.1:125]
+corner_back_left = 0; //[0:0.1:125]
 
 // Number of segments for the cylinder shape (also controls smoothness of rounded corners, but then it is rounded to the nearest multiple of 4)
 cylinder_segments = 64; //[3:128]
@@ -45,62 +48,36 @@ lid_height = lid + wall;
 ridge_h = 0.8;
 ridge_a = 30;  // angle of the ridge
 ridge_r = tan(ridge_a) * ridge_h;  // cone radius needed to obtain angle
-corner_r = min(corner, box_width/2, box_depth/2);
-corner_r_lid = corner_r + wall;
-segm = corner == 0 ? cylinder_segments : 4*round(cylinder_segments/4);
+// Order: [front-left, front-right, back-right, back-left]
+corners = [corner_front_left, corner_front_right, corner_back_right, corner_back_left];
+corner_r = [for (c = corners) min(c, box_width/2, box_depth/2)];
+any_corner = max(corner_r) > 0;
+// Lid is mirrored front-to-back so the corners line up once it is flipped over onto the box
+corner_r_lid = [for (i = [3, 2, 1, 0]) corner_r[i] + wall];
+segm = !any_corner ? cylinder_segments : 4*round(cylinder_segments/4);
 
 
+// rad = [front-left, front-right, back-right, back-left]
+// A radius of 0 is replaced by a tiny one (0.01 mm) so it still works inside hull()
 module rounded_box(width, depth, height, rad)
 {
-    wid2 = width - rad;
-    dep2 = depth - rad;
-    // A hull() of if/else statements proves terribly inefficient, hence put hull inside if/else
-    if(2*rad >= width) {
-        hull() {
-            translate([rad, rad, 0]) cylinder(h=height, r=rad, $fn=segm);
-            translate([rad, dep2, 0]) cylinder(h=height, r=rad, $fn=segm);
-        }
-    }
-    else if(2*rad >= depth) {
-        hull() {
-            translate([rad, rad, 0]) cylinder(h=height, r=rad, $fn=segm);
-            translate([wid2, rad, 0]) cylinder(h=height, r=rad, $fn=segm);
-        }
-    }
-    else {
-        hull() {
-            translate([rad, rad, 0]) cylinder(h=height, r=rad, $fn=segm);
-            translate([wid2, rad, 0]) cylinder(h=height, r=rad, $fn=segm);
-            translate([wid2, dep2, 0]) cylinder(h=height, r=rad, $fn=segm);
-            translate([rad, dep2, 0]) cylinder(h=height, r=rad, $fn=segm);
-        }
+    r = [for (x = rad) max(x, 0.01)];
+    hull() {
+        translate([r[0], r[0], 0]) cylinder(h=height, r=r[0], $fn=segm);
+        translate([width - r[1], r[1], 0]) cylinder(h=height, r=r[1], $fn=segm);
+        translate([width - r[2], depth - r[2], 0]) cylinder(h=height, r=r[2], $fn=segm);
+        translate([r[3], depth - r[3], 0]) cylinder(h=height, r=r[3], $fn=segm);
     }
 }
 
 module rounded_lip(width, depth, height, rad, ridge)
 {
-    wid2 = width - rad;
-    dep2 = depth - rad;
-    rad2 = rad + ridge;
-    if(2*rad >= width) {
-        hull() {
-            translate([rad, rad, 0]) cylinder(h=height, r1=rad, r2=rad2, $fn=segm);
-            translate([rad, dep2, 0]) cylinder(h=height, r1=rad, r2=rad2, $fn=segm);
-        }
-    }
-    else if(2*rad >= depth) {
-        hull() {
-            translate([rad, rad, 0]) cylinder(h=height, r1=rad, r2=rad2, $fn=segm);
-            translate([wid2, rad, 0]) cylinder(h=height, r1=rad, r2=rad2, $fn=segm);
-        }
-    }
-    else {
-        hull() {
-            translate([rad, rad, 0]) cylinder(h=height, r1=rad, r2=rad2, $fn=segm);
-            translate([wid2, rad, 0]) cylinder(h=height, r1=rad, r2=rad2, $fn=segm);
-            translate([wid2, dep2, 0]) cylinder(h=height, r1=rad, r2=rad2, $fn=segm);
-            translate([rad, dep2, 0]) cylinder(h=height, r1=rad, r2=rad2, $fn=segm);
-        }
+    r = [for (x = rad) max(x, 0.01)];
+    hull() {
+        translate([r[0], r[0], 0]) cylinder(h=height, r1=r[0], r2=r[0] + ridge, $fn=segm);
+        translate([width - r[1], r[1], 0]) cylinder(h=height, r1=r[1], r2=r[1] + ridge, $fn=segm);
+        translate([width - r[2], depth - r[2], 0]) cylinder(h=height, r1=r[2], r2=r[2] + ridge, $fn=segm);
+        translate([r[3], depth - r[3], 0]) cylinder(h=height, r1=r[3], r2=r[3] + ridge, $fn=segm);
     }
 }
 
@@ -111,7 +88,7 @@ if(shape == "rectangle") {
 
     if(render == "box" || render == "both") {
         translate([-box_width/2, shift_box, 0]) {
-            if(corner_r == 0) {
+            if(!any_corner) {
                 cube([box_width, box_depth, box_height]);
             }
             else {
@@ -124,7 +101,7 @@ if(shape == "rectangle") {
 
     if(render == "lid" || render == "both") {
         translate([-lid_width/2, shift_lid, 0]) {
-            if(corner_r == 0) {
+            if(!any_corner) {
                 cube([lid_width, lid_depth, lid_height]);
                 translate([0, 0, lid_height]) hull() {
                     cylinder(ridge_h, 0, ridge_r, $fn=4);
